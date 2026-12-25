@@ -38,6 +38,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-DevLaptop.ps1 -Bun
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-DevLaptop.ps1 -Bundle E:\DevBundle
 ```
 
+For just the apps, use `-AppsOnly` instead of `-Bundle`. No USB drive or bundle is needed.
+
 Add `-Extras` for browsers, LibreOffice, KiCad, FreeCAD and similar. If it installs WSL, restart and run the last command again.
 
 Do not run `Setup-Environment.ps1` on the new laptop. It rewrites the function files from its own older copies.

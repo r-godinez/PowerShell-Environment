@@ -6,6 +6,10 @@ Safe to run again: it skips what is already done. To restore settings a second
 time, delete %LOCALAPPDATA%\DevLaptop\restored.txt first.
 
 .EXAMPLE
+.\Install-DevLaptop.ps1 -AppsOnly
+Installs the apps and nothing else.
+
+.EXAMPLE
 .\Install-DevLaptop.ps1 -Bundle E:\DevBundle
 
 .EXAMPLE
@@ -20,6 +24,7 @@ param(
     [string]$Bundle,
     [switch]$Extras,
     [switch]$SkipApps,
+    [switch]$AppsOnly,
     [switch]$Preview
 )
 $ErrorActionPreference = 'Stop'
@@ -32,6 +37,14 @@ function Invoke-Quiet([string]$Exe, [string[]]$Arguments) {
 }
 function Update-SessionPath {
     $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+function Show-Summary {
+    Write-Host ''
+    if ($problems.Count) {
+        Write-Host 'Still to do:' -ForegroundColor Yellow
+        $problems | ForEach-Object { Write-Host "  - $_" }
+    } elseif ($Preview) { Write-Host 'Preview only. Nothing was changed.' }
+    else { Write-Host 'Done. Open a new PowerShell window to pick everything up.' -ForegroundColor Green }
 }
 
 $system = Get-CimInstance Win32_ComputerSystem
@@ -65,6 +78,7 @@ else {
     }
     if (-not $Preview) { Update-SessionPath }
 }
+if ($AppsOnly) { Show-Summary; return }
 
 # --- 2. VS Code extensions -------------------------------------------------
 Write-Host "`n[2/5] VS Code extensions" -ForegroundColor Cyan
@@ -177,9 +191,4 @@ else printf '\n[user]\ndefault=@USER@\n' >> "$f"; fi
     }
 }
 
-Write-Host ''
-if ($problems.Count) {
-    Write-Host 'Still to do:' -ForegroundColor Yellow
-    $problems | ForEach-Object { Write-Host "  - $_" }
-} elseif ($Preview) { Write-Host 'Preview only. Nothing was changed.' }
-else { Write-Host 'Done. Open a new PowerShell window to pick everything up.' -ForegroundColor Green }
+Show-Summary
